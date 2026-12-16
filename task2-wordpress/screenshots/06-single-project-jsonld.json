@@ -1,0 +1,46 @@
+{
+  "@context": "https://schema.org",
+  "@type": "RealEstateListing",
+  "@id": "http://127.0.0.1:8080/?glp_project=greenline-aranya#listing",
+  "name": "Greenline Aranya",
+  "url": "http://127.0.0.1:8080/?glp_project=greenline-aranya",
+  "datePosted": "2026-12-16T10:13:12+00:00",
+  "dateModified": "2026-12-16T10:14:21+00:00",
+  "about": {
+    "@type": "ApartmentComplex",
+    "@id": "http://127.0.0.1:8080/?glp_project=greenline-aranya#complex",
+    "name": "Greenline Aranya",
+    "url": "http://127.0.0.1:8080/?glp_project=greenline-aranya",
+    "description": "Forest-facing 2 & 3 BHK homes on the Baner hill slope, with a 1-acre central garden.",
+    "image": "http://127.0.0.1:8080/wp-content/uploads/2026/12/aranya-1024x768.jpg",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Baner, Pune",
+      "addressCountry": "IN"
+    },
+    "additionalProperty": [
+      {
+        "@type": "PropertyValue",
+        "name": "Configuration",
+        "value": "2 & 3 BHK"
+      },
+      {
+        "@type": "PropertyValue",
+        "name": "Project status",
+        "value": "Ongoing"
+      }
+    ]
+  },
+  "provider": {
+    "@type": "Organization",
+    "name": "Greenline Homes",
+    "url": "http://127.0.0.1:8080/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": 8900000,
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/PreOrder",
+    "url": "http://127.0.0.1:8080/?glp_project=greenline-aranya"
+  }
+}

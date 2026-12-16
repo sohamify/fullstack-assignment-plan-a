@@ -1,0 +1,17 @@
+/*
+Theme Name:   Greenline Child
+Template:     twentytwentyfive
+Description:  Child theme of Twenty Twenty-Five for Greenline Homes. Keeps brand tweaks out of the parent theme so parent updates are safe.
+Version:      1.0.0
+Text Domain:  greenline-child
+License:      GPL-2.0-or-later
+*/
+
+/* Brand accents for the project grid (the plugin's own CSS handles layout). */
+:root {
+	--glp-brand: #1f5f3f;
+}
+
+.glp-grid .glp-badge--ongoing {
+	background: var(--glp-brand);
+}
