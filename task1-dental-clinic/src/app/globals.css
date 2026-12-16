@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Design tokens, available as Tailwind utilities (bg-brand, text-ink, font-display, …). */
+@theme {
+  --color-cream: #faf7f2;
+  --color-sand: #f1ebe1;
+  --color-ink: #11272d;
+  --color-muted: #4b5f64;
+  --color-brand: #0e5d69;
+  --color-brand-dark: #0a4650;
+  --color-mint: #dcf1eb;
+  --color-coral: #b4472b;
+  --color-line: #e3ddd2;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Keeps anchored sections clear of the sticky header. */
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+/* Hide scrollbars on the mobile review carousel while keeping it scrollable. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
