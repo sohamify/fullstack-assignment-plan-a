@@ -75,6 +75,6 @@ I tested the plugin on a local WordPress site:
 - **No ACF.** The meta box is about 100 lines of code, and the client doesn't have to keep another plugin updated.
 - **Field names start with an underscore** (`_glp_location` and so on). This hides them from WordPress's generic "Custom Fields" box, so they can't be edited there by mistake.
 - **The stylesheet only loads where it's needed**: on pages that use the shortcode and on single project pages.
-- **The card layout can be changed from a theme.** Copy `templates/project-card.php` to `your-theme/greenline-projects/project-card.php` and edit it there, without touching the plugin.
+- **The card layout can be changed from a theme.** Copy `templates/project-card.php` to `greenline-projects/project-card.php` and edit it there, without touching the plugin.
 - **Deleting the plugin keeps the projects.** They're the client's content; only the plugin's internal setting is removed.
 - **Prices are stored in rupees and shown the Indian way**, for example ₹85 Lakh or ₹2.15 Cr.
