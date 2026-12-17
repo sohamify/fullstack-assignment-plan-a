@@ -1,72 +1,76 @@
 # Task 1 – Dr. Nilanjana's Dental Care (Next.js)
 
-One-page site for a fictional dental clinic in Kothrud, Pune, built to get visitors to book an appointment.
+A one-page website for a fictional dental clinic in Kothrud, Pune. The main goal of the page is to get visitors to book an appointment.
 
-**Stack:** Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4. No UI library, no template.
+**Live site:** https://task1-dental-clinic.vercel.app/
+**PageSpeed Insights (mobile):** [report](https://pagespeed.web.dev/analysis/https-task1-dental-clinic-vercel-app/02uux0ni9n7ftwln8oavir?form_factor=mobile)
 
-## Run it locally
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4. I didn't use a UI library or a template.
+
+## Running it locally
 
 ```bash
 npm install
-cp .env.example .env.local     # set ADMIN_PASSWORD to try /admin
+cp .env.example .env.local     # set ADMIN_PASSWORD to use /admin
 npm run dev                    # http://localhost:3000
 ```
 
-Production build: `npm run build && npm start`. Lint: `npm run lint`.
+For a production build: `npm run build && npm start`. To lint: `npm run lint`.
 
-Bookings are saved to `data/appointments.json` locally (git-ignored). Open `/admin` and sign in with `ADMIN_PASSWORD` to see them.
+Bookings are saved to `data/appointments.json`. This file is git-ignored. To see bookings, open `/admin` and sign in with the `ADMIN_PASSWORD` you set.
 
-## Deploy to Vercel (free tier)
+## Deployment
 
-1. Push the repo to GitHub → Vercel → **Add New Project** → import it. If the repo also holds the other tasks, set **Root Directory** to `task1-dental-clinic`.
-2. **Storage → Upstash for Redis (free)** → connect it to the project. This sets `KV_REST_API_URL` / `KV_REST_API_TOKEN` automatically.
-   *Why:* Vercel's file system is read-only and not shared between serverless instances, so a JSON file can't be the store in production. Without Redis the app still works but writes to `/tmp`, which is lost between requests.
-3. **Settings → Environment Variables:** `ADMIN_PASSWORD`, optionally `NEXT_PUBLIC_GA_ID`, and `NEXT_PUBLIC_SITE_URL` once you have the final domain (canonical, OG and sitemap URLs use it; until then the Vercel production URL is used automatically).
-4. Redeploy. Run PageSpeed Insights (mobile) on the live URL and save the screenshot.
+The site is deployed on Vercel's free tier:
 
-## Requirements checklist
+1. Imported the GitHub repo into Vercel and set **Root Directory** to `task1-dental-clinic`.
+2. Added `ADMIN_PASSWORD` under **Settings → Environment Variables**. `NEXT_PUBLIC_GA_ID` (Google Analytics) and `NEXT_PUBLIC_SITE_URL` are optional. If `NEXT_PUBLIC_SITE_URL` isn't set, the canonical, Open Graph and sitemap URLs use Vercel's production URL.
 
-| Requirement | Where |
+**Note on storage:** bookings are kept in a JSON file. This works fully when running locally. On Vercel, the file system is read-only except for `/tmp`, so the file is written there. `/tmp` is temporary and isn't shared between server instances, so bookings made on the live site may not all appear in the live `/admin`. For a real clinic I'd move bookings to a hosted database such as Supabase or Neon Postgres.
+
+## How the requirements are covered
+
+| Requirement | Where / how |
 |---|---|
-| Header with logo text, menu (Services, About, Reviews, Contact), Book Appointment button | `components/Header.tsx` (mobile menu with `aria-expanded`, closes on Esc) |
-| Hero with H1, description, CTA | `components/Hero.tsx` |
-| 6+ services from a TS array, not hard-coded | `data/services.ts` → rendered by `Services.tsx` and the form's dropdown; the API validates against the same slugs |
+| Header with logo, menu (Services, About, Reviews, Contact) and Book Appointment button | `components/Header.tsx`. On mobile it becomes a menu button that opens and closes, and closes with Esc. |
+| Hero with H1, description and call to action | `components/Hero.tsx` |
+| 6+ services from a TypeScript array | `data/services.ts`. The Services section, the form's dropdown and the API's validation all use this same array. |
 | About the doctor | `components/About.tsx` |
-| 3+ reviews (carousel/grid) | `components/Reviews.tsx`: CSS scroll-snap carousel on mobile, 4-column grid on desktop, zero JS |
-| Form: name, phone, date, service dropdown, message | `components/AppointmentForm.tsx` |
-| Footer: address, hours, phone, click-to-call | `components/Footer.tsx` (`tel:` links; data from `data/clinic.ts`) |
-| Responsive 360px → desktop | Tailwind mobile-first; checked at 360, 390 and 1440 (`docs/`) |
-| `POST /api/appointment` with server validation | `app/api/appointment/route.ts` + `lib/validation.ts` |
-| 10-digit Indian mobile | Accepts `98765 43210`, `+91…`, `0…`; normalised to 10 digits; must start 6–9 |
-| Date not in the past | Compared in **IST** (Vercel runs UTC, so a naive check would be wrong 00:00–05:30 IST) |
-| Saves to JSON file or free DB | `lib/storage.ts`: Upstash Redis via REST if configured, else `data/appointments.json` (writes serialised to avoid lost updates) |
-| Clear success/error messages | Typed JSON `{ ok, message, errors? }` with 201 / 422 / 400 / 415 / 413 / 500 |
-| Client-side errors, loading state, no double submit | Same validator runs in the browser; spinner + disabled button; `useRef` guard (3 rapid clicks → 1 request, tested) |
-| Metadata API title/description, canonical, OG with image | `app/layout.tsx` (`metadataBase`, `alternates.canonical`, `openGraph`, `twitter`); `public/og-image.jpg` 1200×630 |
-| One H1, logical H2/H3 | One H1 in the hero; each section has an H2; cards use H3 |
-| Alt text on every image | Hero + doctor images; icons are `aria-hidden` inline SVG |
-| sitemap.xml + robots.txt by Next.js | `app/sitemap.ts`, `app/robots.ts` (disallows `/admin` and `/api/`) |
-| JSON-LD Dentist (name, address, phone, hours, geo) | `components/DentistJsonLd.tsx`, built from `data/clinic.ts`; `<` escaped against XSS |
-| next/image + next/font | Static imports (auto size + blur placeholder, AVIF/WebP); fonts self-hosted with `next/font/local` |
-| Lighthouse mobile 90+ Perf & SEO | Local production build: **Performance 94–100, Accessibility 100, Best Practices 100, SEO 100** (`docs/lighthouse-mobile-local.html`) |
+| 3+ patient reviews | `components/Reviews.tsx`. A swipeable carousel on mobile and a grid on desktop, done in CSS only. |
+| Booking form: name, phone, date, service, message | `components/AppointmentForm.tsx` |
+| Footer with address, hours and click-to-call phone | `components/Footer.tsx`. All clinic details come from `data/clinic.ts`. |
+| Responsive from 360px to desktop | Built mobile-first with Tailwind. Checked at 360px, 390px and 1440px (screenshots in `docs/`). |
+| `POST /api/appointment` with server-side validation | `app/api/appointment/route.ts`, using `lib/validation.ts` |
+| 10-digit Indian mobile number | Accepts formats like `98765 43210`, `+91…` or `0…`, saves it as 10 digits, and requires it to start with 6–9. |
+| Date can't be in the past | Checked against today's date in Indian time (IST). Vercel's servers run on UTC, so without this a booking for today could be rejected between midnight and 5:30 AM. |
+| Saves bookings to a JSON file | `lib/storage.ts` writes to `data/appointments.json`. Writes are queued one after another, so two bookings at the same moment can't overwrite each other. |
+| Clear success and error messages | The API always replies in the same shape (`ok`, `message`, and field `errors` when relevant), with the matching status code: 201, 400, 413, 415, 422 or 500. |
+| Client-side errors, loading state, no double submit | The browser runs the same validation for instant feedback. While sending, the button shows a spinner and is disabled. A ref blocks repeat submits; I tested three fast clicks and only one request was sent. |
+| Metadata API: title, description, canonical, Open Graph image | `app/layout.tsx`, with a 1200×630 image at `public/og-image.jpg` |
+| One H1 and a logical heading structure | One H1 in the hero, an H2 for each section, H3 for cards |
+| Alt text on every image | Hero and doctor images have descriptive alt text. Icons are decorative and hidden from screen readers. |
+| sitemap.xml and robots.txt generated by Next.js | `app/sitemap.ts` and `app/robots.ts`. Robots blocks `/admin` and `/api/`. |
+| JSON-LD for a Dentist (name, address, phone, hours, location) | `components/DentistJsonLd.tsx`, built from `data/clinic.ts` |
+| next/image and next/font | Images are imported as files, so their sizes are known and they get a blur placeholder. Fonts are self-hosted with `next/font/local`. |
+| Lighthouse mobile 90+ for Performance and SEO | PageSpeed Insights on the live site (mobile): **Performance 100, Accessibility 100, Best Practices 100, SEO 100**. Report link at the top of this file. |
 
-**Bonuses (all done):**
-- Floating WhatsApp button with pre-filled message: `components/WhatsAppButton.tsx`.
-- GA4 `generate_lead` event on successful submit: `lib/analytics.ts`, loaded `lazyOnload` only when `NEXT_PUBLIC_GA_ID` is set.
-- `/admin` page listing appointments, protected by `ADMIN_PASSWORD`: an httpOnly, `SameSite=Strict` cookie holding an HMAC derived from the password (can't be forged, and changing the password logs everyone out), constant-time comparison, `noindex`.
+**Bonus features (all three done):**
+- A floating WhatsApp button that opens a chat with a pre-filled message (`components/WhatsAppButton.tsx`).
+- A Google Analytics `generate_lead` event when a booking succeeds (`lib/analytics.ts`). The script only loads if `NEXT_PUBLIC_GA_ID` is set, and only after the page has finished loading.
+- An `/admin` page that lists bookings, protected by `ADMIN_PASSWORD`. After a correct password, the server sets a secure, httpOnly cookie that can't be forged without the password. Changing the password signs everyone out. The page is also hidden from search engines.
 
 ## Project structure
 
 ```
 src/
   app/
-    layout.tsx              fonts, metadata, GA
-    page.tsx                composes the sections
-    api/appointment/route.ts
-    admin/                  page.tsx, actions.ts (login/logout), LoginForm.tsx
-    sitemap.ts  robots.ts  icon.svg  globals.css (design tokens)
-  components/               one file per section + small shared pieces
-  data/                     clinic.ts, services.ts, reviews.ts (single source of truth)
-  lib/                      validation.ts (shared client/server), storage.ts, admin-auth.ts, analytics.ts, types.ts
-  assets/                   hero + doctor images
+    layout.tsx               fonts, metadata, analytics
+    page.tsx                 puts the sections together
+    api/appointment/route.ts the booking API
+    admin/                   admin page, login/logout actions, login form
+    sitemap.ts, robots.ts, icon.svg, globals.css (colours and fonts)
+  components/                one file per section, plus a few shared pieces
+  data/                      clinic details, services and reviews
+  lib/                       validation (shared by form and API), storage, admin login, analytics, types
+  assets/                    hero and doctor illustrations
 ```
