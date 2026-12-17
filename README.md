@@ -1,54 +1,69 @@
 # Full Stack Developer Assignment – Soham Panji
 
-| Task | Folder | Live / proof |
+| Task | Folder | Links |
 |---|---|---|
-| 1. Clinic landing page (Next.js) | [`task1-dental-clinic/`](task1-dental-clinic) | Live URL: **https://YOUR-PROJECT.vercel.app** · Lighthouse: `task1-dental-clinic/docs/` |
-| 2A. Projects listing (WordPress plugin + child theme) | [`task2-wordpress/`](task2-wordpress) | Screenshots + JSON-LD output in `task2-wordpress/screenshots/` |
+| 1. Dental clinic landing page (Next.js) | [`task1-dental-clinic/`](task1-dental-clinic) | [Live site](https://task1-dental-clinic.vercel.app/) · [PageSpeed report (mobile)](https://pagespeed.web.dev/analysis/https-task1-dental-clinic-vercel-app/02uux0ni9n7ftwln8oavir?form_factor=mobile) |
+| 2A. Projects listing (WordPress plugin + child theme) | [`task2-wordpress/`](task2-wordpress) | Screenshots and JSON-LD output in `task2-wordpress/screenshots/` |
 | 3. Debug and SEO review | [`REVIEW.md`](REVIEW.md) | |
 
-I chose **2A (WordPress)** over 2B because it can be reviewed entirely from the repo: the plugin, child theme, sample data and screenshots are all here, with no store password to share.
+For Task 2 I went with the WordPress option (2A). Everything needed to review it is in the repo: the plugin, the child theme, sample data and screenshots.
 
-## Setup
+## Running it locally
 
-- **Task 1:** `cd task1-dental-clinic && npm install && cp .env.example .env.local && npm run dev`. Deployment steps (Vercel + free Upstash Redis) are in [its README](task1-dental-clinic/README.md).
-- **Task 2:** copy `greenline-projects/` into `wp-content/plugins/` and `greenline-child/` into `wp-content/themes/`, then activate both. Four sample projects are created on activation. Full steps in [its README](task2-wordpress/README.md).
-- **Task 3:** read `REVIEW.md`.
+**Task 1**
+
+```bash
+cd task1-dental-clinic
+npm install
+cp .env.example .env.local   # set ADMIN_PASSWORD here to use /admin
+npm run dev
+```
+
+Open http://localhost:3000. Bookings are saved to `data/appointments.json`, and you can see them at `/admin`.
+
+**Task 2:** copy `greenline-projects/` into `wp-content/plugins/` and `greenline-child/` into `wp-content/themes/`, then activate both. Four sample projects are created when the plugin is activated. Full steps are in [its README](task2-wordpress/README.md).
+
+**Task 3:** see `REVIEW.md`.
+
+## Lighthouse
+
+PageSpeed Insights on the live site (mobile): **Performance 100, Accessibility 100, Best Practices 100, SEO 100**. Link above.
 
 ## Assumptions
 
 **Task 1**
-- Clinic details (address, phone `+91 98765 43210`, hours, doctor's name "Dr. Nilanjana Deshmukh", prices, reviews) are invented placeholders.
-- Hours: Mon–Sat 10 AM–2 PM and 5–9 PM, Sunday closed. So the form **rejects Sundays**, and bookings are allowed **up to 90 days ahead**.
-- "Today" means today in **India (IST)**, wherever the server runs.
-- Required fields: name, mobile, date, service. The message is optional (max 500 characters).
-- Phone input may include `+91`, `0`, spaces or dashes; it's stored as 10 digits.
-- The form requests a date, not a time slot; the clinic calls back to confirm the time (common for Indian clinics, and it avoids a slot-booking system).
-- Storage: JSON file locally (as allowed), Upstash Redis (free) in production, because Vercel's file system isn't persistent.
-- Images are original illustrations, made to keep the site fast and licence-free. Free Unsplash/Pexels photos can replace them by dropping files with the same names into `src/assets/` (keep the alt text accurate).
-- Reviews are not marked up as `AggregateRating` in the schema: Google treats ratings a business publishes about itself as self-serving.
-- `/admin` is a single-password page, as the brief asks, not a full user system.
+- The clinic is fictional. The name, address, phone number (`+91 98765 43210`), hours, prices and reviews are all made up.
+- Opening hours are Mon–Sat, 10 AM–2 PM and 5–9 PM, closed on Sunday. So the form doesn't accept Sundays, and bookings can be made up to 90 days ahead.
+- "Today" is worked out in Indian time (IST), because Vercel's servers run on UTC.
+- Name, mobile number, date and service are required. The message is optional, up to 500 characters.
+- The phone number can be typed with `+91`, a leading `0`, spaces or dashes. It's saved as a plain 10-digit number.
+- The form asks for a preferred date, not a time slot. The clinic calls back to confirm the time.
+- Bookings are stored in a JSON file. This works fully locally. **On Vercel the file is written to `/tmp`, which is temporary and not shared between server instances, so bookings made on the live site may not all show up in the live `/admin`.** For a real clinic I'd move this to a database (see below).
+- The images are simple illustrations.
+- Reviews aren't marked up as `AggregateRating` in the schema, because Google ignores star ratings a business publishes about itself.
+- `/admin` is protected by a single password, as the brief asked, not a full login system.
 
 **Task 2**
-- Own meta boxes instead of ACF, so there's no plugin dependency (the brief allows either).
-- `status` other than `ongoing`/`completed` (or no status) shows all projects.
-- "Starting price" is stored in whole rupees and displayed as ₹85 Lakh / ₹2.15 Cr.
-- Parent theme: Twenty Twenty-Five (free, bundled with WordPress).
+- I built the meta boxes myself instead of using ACF, so the plugin doesn't depend on another plugin.
+- If `status` is missing or isn't `ongoing`/`completed`, the shortcode shows all projects.
+- The starting price is saved in rupees and displayed the Indian way (₹85 Lakh, ₹2.15 Cr).
+- The child theme is based on Twenty Twenty-Five, which ships with WordPress.
 
 ## What I'd improve with more time
 
-- **Task 1:** rate limiting on `/api/appointment` (e.g. Upstash Ratelimit) and a CAPTCHA such as Cloudflare Turnstile alongside the honeypot; an SMS/WhatsApp or email confirmation to the patient and a notification to the clinic; real time slots with availability; unit tests for `validation.ts` (Vitest) and a Playwright test for the booking flow; status updates (confirmed / cancelled) and CSV export in `/admin`; real photography.
-- **Task 2:** a Gutenberg block alongside the shortcode; taxonomies for city/configuration with filters; pagination; a gallery and floor-plan fields; caching the shortcode query in a transient; running PHPCS with the WordPress Coding Standards in CI.
-- **General:** a CI pipeline (lint, type-check, build, Lighthouse CI budget) on every pull request.
+- **Task 1:** move bookings to a hosted database (Supabase or Neon Postgres) so they're kept on Vercel; add rate limiting and a CAPTCHA on the booking API; send a confirmation to the patient by SMS, WhatsApp or email; offer real time slots based on availability; add unit tests for the validation logic and an end-to-end test for the booking flow; let the admin mark bookings as confirmed or cancelled and export them as CSV.
+- **Task 2:** a Gutenberg block alongside the shortcode; filters by city and configuration; pagination; gallery and floor-plan fields; caching the project query.
+- **General:** a CI pipeline that runs lint, type checks, the build and Lighthouse on every pull request.
 
 ## Time spent (approx.)
 
 | Task | Time |
 |---|---|
-| 1. Next.js clinic page (incl. bonuses, testing, Lighthouse) | ~4 h |
-| 2A. WordPress plugin + child theme + screenshots | ~2 h |
+| 1. Next.js clinic page (including bonuses and testing) | ~4 h |
+| 2A. WordPress plugin, child theme and screenshots | ~2 h |
 | 3. REVIEW.md | ~1 h |
-| README / deployment | ~0.5 h |
+| README and deployment | ~0.5 h |
 
 ## Use of AI tools
 
-AI assistance was used while building this (allowed by the brief). I've reviewed every file and can explain each decision.
+I used AI assistance while building this, which the brief allows. I've gone through every file and can explain how each part works.
