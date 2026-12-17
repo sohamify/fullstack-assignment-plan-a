@@ -19,7 +19,7 @@ cp .env.example .env.local   # set ADMIN_PASSWORD here to use /admin
 npm run dev
 ```
 
-Open http://localhost:3000. Bookings are saved to `data/appointments.json`, and you can see them at `/admin`.
+Open http://localhost:3000. Locally, bookings are saved to `data/appointments.json`, and you can see them at `/admin`.
 
 **Task 2:** copy `greenline-projects/` into `wp-content/plugins/` and `greenline-child/` into `wp-content/themes/`, then activate both. Four sample projects are created when the plugin is activated. Full steps are in [its README](task2-wordpress/README.md).
 
@@ -27,7 +27,7 @@ Open http://localhost:3000. Bookings are saved to `data/appointments.json`, and 
 
 ## Lighthouse
 
-PageSpeed Insights on the live site (mobile): **Performance 100, Accessibility 100, Best Practices 100, SEO 100**. Link above.
+PageSpeed Insights on the live site (mobile): **Performance 100, Accessibility 100, Best Practices 100, SEO 100**. The report is linked above, and screenshots are in `task1-dental-clinic/docs/`.
 
 ## Assumptions
 
@@ -38,7 +38,7 @@ PageSpeed Insights on the live site (mobile): **Performance 100, Accessibility 1
 - Name, mobile number, date and service are required. The message is optional, up to 500 characters.
 - The phone number can be typed with `+91`, a leading `0`, spaces or dashes. It's saved as a plain 10-digit number.
 - The form asks for a preferred date, not a time slot. The clinic calls back to confirm the time.
-- Bookings are stored in a JSON file. This works fully locally. **On Vercel the file is written to `/tmp`, which is temporary and not shared between server instances, so bookings made on the live site may not all show up in the live `/admin`.** For a real clinic I'd move this to a database (see below).
+- Bookings are saved to a JSON file when running locally, so there's nothing to set up. On Vercel the file system isn't permanent, so the live site saves bookings to Upstash Redis (free tier) instead. The code picks Redis automatically when its environment variables are present.
 - The images are simple illustrations.
 - Reviews aren't marked up as `AggregateRating` in the schema, because Google ignores star ratings a business publishes about itself.
 - `/admin` is protected by a single password, as the brief asked, not a full login system.
@@ -51,7 +51,7 @@ PageSpeed Insights on the live site (mobile): **Performance 100, Accessibility 1
 
 ## What I'd improve with more time
 
-- **Task 1:** move bookings to a hosted database (Supabase or Neon Postgres) so they're kept on Vercel; add rate limiting and a CAPTCHA on the booking API; send a confirmation to the patient by SMS, WhatsApp or email; offer real time slots based on availability; add unit tests for the validation logic and an end-to-end test for the booking flow; let the admin mark bookings as confirmed or cancelled and export them as CSV.
+- **Task 1:** add rate limiting and a CAPTCHA on the booking API; send a confirmation to the patient by SMS, WhatsApp or email; offer real time slots based on availability; add unit tests for the validation logic and an end-to-end test for the booking flow; let the admin mark bookings as confirmed or cancelled and export them as CSV.
 - **Task 2:** a Gutenberg block alongside the shortcode; filters by city and configuration; pagination; gallery and floor-plan fields; caching the project query.
 - **General:** a CI pipeline that runs lint, type checks, the build and Lighthouse on every pull request.
 
