@@ -25,7 +25,7 @@ task2-wordpress/
 
 ## Setup
 
-I set this up locally with [LocalWP](https://localwp.com/). XAMPP or Docker work too.
+I set this up locally with [LocalWP](https://localwp.com/).
 
 1. Create a new WordPress site. Twenty Twenty-Five, the parent theme, comes with WordPress.
 2. Copy `greenline-child/` into `wp-content/themes/` and `greenline-projects/` into `wp-content/plugins/`. Or zip each folder and upload it from wp-admin.
